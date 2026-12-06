@@ -1,0 +1,25 @@
+{
+  "pixinsight_app": "/Applications/PixInsight/PixInsight.app",
+  "rcastro_dir": "~/Library/Application Support/RC-Astro",
+  "gaia_dr3_files": [
+    "~/catalogs/gaia-dr3/gdr3-1.0.0-01.xpsd",
+    "~/catalogs/gaia-dr3/gdr3-1.0.0-02.xpsd"
+  ],
+  "gaia_dr3sp_files": [
+    "~/catalogs/gaia-dr3sp/gdr3sp-1.0.0-01.xpsd",
+    "~/catalogs/gaia-dr3sp/gdr3sp-1.0.0-02.xpsd"
+  ],
+  "mars_files": [
+    "~/catalogs/mars/MARS-DR1-1.0.3.xmars"
+  ],
+  "filter_curves": {
+    "L": "Astronomik UV-IR Block L-2",
+    "R": "Astronomik Deep Sky R",
+    "G": "Astronomik Deep Sky G",
+    "B": "Astronomik Deep Sky B"
+  },
+  "qe_curve": "Sony IMX411/455/461/533/571",
+  "white_reference": "Average Spiral Galaxy",
+  "other_pixinsight_wait_seconds": 600,
+  "settings_quiet_seconds": 60
+}

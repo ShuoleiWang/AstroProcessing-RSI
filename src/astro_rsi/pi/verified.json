@@ -1,0 +1,231 @@
+{
+ "format": 1,
+ "note": "Process -> PixInsight version-build it was run on, the date and what was measured. No paths, no data.",
+ "processes": {
+  "ArcsinhStretch": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "equals asinh(beta*y)/asinh(beta), y = (x - bp)/(1 - bp), beta/asinh(beta) = stretch, to 9.6e-8"
+  },
+  "AssignICCProfile": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "Adobe RGB (1998) assigned to an RGB view, saved as TIFF by PixInsight: the file's ICC tag names Adobe RGB (1998); an unassigned copy saved the same way carries sRGB"
+  },
+  "AutoHistogram": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "target median 0.12: channel medians 0.12000"
+  },
+  "AutomaticBackgroundExtractor": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "degree 1 on an injected plane (0.002, 0.001 per image): residual slope (-1e-6, -4e-6); model plane (0.002008, 0.000999)"
+  },
+  "BackgroundNeutralization": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "target background 0.002: R, G, B medians 0.002000 from offsets of 0.002 and 0.001"
+  },
+  "BlurXTerminator": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "ran through its builder in a session of this bridge; no measurement recorded"
+  },
+  "ChannelCombination": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "CIELab channels extracted and recombined reproduce the RGB crop to 1.6e-7"
+  },
+  "ChannelExtraction": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "RGB channels equal the source planes exactly; CIELab round trip 1.6e-7"
+  },
+  "ColorCalibration": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "out = W*(in - B) + B with the printed W (fit 1.50143 for W 1.5014); manual white balance had no effect and is not offered"
+  },
+  "ColorSaturation": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "flat 0.5 curve: HSV saturation x1.47, hue change p95 0.10 deg"
+  },
+  "Convolution": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "parametric sigma 2 shape 2 on a delta: sum 1.000000, second-moment sigma 1.988 px"
+  },
+  "Crop": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "margins equal a numpy slice exactly; the astrometric solution is dropped"
+  },
+  "CurvesTransformation": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "Linear, Akima and cubic-spline curves equal numpy/scipy interpolation to 3.0e-8; the S channel raised HSV saturation 0.28 -> 0.39 (median) with hue kept within 0.07 deg (not an exact HSV-S curve: up to 0.027)"
+  },
+  "Deconvolution": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "Richardson-Lucy 20 iterations, parametric PSF from the measured FWHM: FWHM 4.31 -> 3.37 px, noise +4 %"
+  },
+  "DeepSNR": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "v2 on a linear crop: neighbour-difference noise /100, median kept"
+  },
+  "DynamicBackgroundExtraction": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "36 samples measured in numpy: injected plane removed to (-1.5e-5, 1.4e-5); data coordinates must be normalised"
+  },
+  "DynamicCrop": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "rectangle equals a numpy slice exactly (centre in pixel-edge coordinates); the astrometric solution is dropped"
+  },
+  "FastRotation": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "180, 90 CW and vertical mirror exact; with noGUIMessages false the session hung (killed at 120 s); the astrometric solution is dropped"
+  },
+  "Gaia": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "configure DR3/SP before SPFC and SPCC: catalogue searches succeed in the same session"
+  },
+  "GeneralizedHyperbolicStretch": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "GHS equals the published equations with D = exp(stretchFactor) - 1 to 3.0e-8"
+  },
+  "GradientCorrection": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "ran through its builder in a session of this bridge; no measurement recorded"
+  },
+  "HDRMultiscaleTransform": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "6 layers, 1 iteration, lightness mask, on a 2048-px crop of a bright nebula core after a midtones stretch (median 0.25): core (top 1 % of pixels) median 0.927 -> 0.709, pixels >= 0.999 529 -> 6, high-pass std in a 256-px box on the core x3.29, crop median 0.2500 unchanged"
+  },
+  "HistogramTransformation": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "output equals the midtones transfer function computed in numpy to 3.0e-8"
+  },
+  "ICCProfileTransformation": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "sRGB -> Adobe RGB (1998), relative colorimetric: equals the published matrices and gammas to 1.8e-4"
+  },
+  "ImageSolver (solve)": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "ImageSolver 6.5.0 in library mode (V8), TAN seed, local Gaia DR3, grid against the engine at epoch J2016. Full frames (stars, RMS px, solve s, grid worst arcsec, PixInsight peak RSS GB): L of a 24-Mpx deep field 1361, 0.31, 4.7, 0.83 (left corners, spline extrapolation), 2.2; R of a 49-Mpx two-panel mosaic 1627, 0.30, 14.8, 0.88, 4.3; R of a 96-Mpx dense star field (mosaic) 34959, 0.53, 71-122, 0.37, 3.9; S II of a narrowband field whose inherited header was 33 arcsec off 7916, 0.34, 13.6, 33.0 (engine header off from Gaia: FAILED by default, OK with trust=pixinsight). A seed 5 deg off fails with the solver's message. SPCC after the solve fits 442/424/442 stars as with the TAN seed"
+  },
+  "IntegerResample": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "-2 average equals 2x2 block means to 3e-8; the astrometric solution is dropped"
+  },
+  "LRGBCombination": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "ran through its builder in a session of this bridge; no measurement recorded"
+  },
+  "LocalHistogramEqualization": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "radius 64: median local standard deviation x2.17, median +0.0009"
+  },
+  "MaskedStretch": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "target background 0.125: output background median 0.1247"
+  },
+  "MultiscaleGradientCorrection": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "MARS, gray and RGB 2048 px crops: output = input - model + median(model) to 4.4e-8 (one gray pixel clipped at 1.0); per-filter flux scale factors captured from the console"
+  },
+  "MultiscaleLinearTransform": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "starlet, first layer disabled: equals the numpy starlet c1 to 8.6e-8 away from the 16 px border"
+  },
+  "MultiscaleMedianTransform": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "first layer disabled: neighbour-difference noise 0.00091 -> 0.00024, median kept"
+  },
+  "NoiseXTerminator": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "ran through its builder in a session of this bridge; the output was byte-identical on a rerun"
+  },
+  "PixelMath": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "multi-view expression with symbols and per-channel RGB expressions equal numpy to 2.2e-8; masks applied and removed (protected half unchanged exactly); new RGB images from gray views exact to 3e-8"
+  },
+  "RangeSelection": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "mask equals (L >= low) exactly"
+  },
+  "Resample": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "512 x 400 Lanczos3: mean kept (0.0072203 vs 0.0072205); the astrometric solution is dropped"
+  },
+  "Rotation": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "+90 deg (radians in the process) equals numpy rot90 exactly; the astrometric solution is dropped"
+  },
+  "SCNR": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "average neutral, amount 1: G' = min(G, (R+B)/2) to 1.5e-8, R and B unchanged"
+  },
+  "SpectrophotometricColorCalibration": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "on a crop scaled to peak 0.99 no value is clipped: white-balance factors are normalised to max 1 and the peak lands at 1.0"
+  },
+  "SpectrophotometricFluxCalibration": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "gray and RGB crops calibrated; MGC then found its reference data"
+  },
+  "StarMask": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "noise threshold 0.5, midtones 0.1: brightest 20 stars median 0.71, background median 0.012; faint stars about 0.05 (defaults gave background 0.19)"
+  },
+  "StarXTerminator": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "ran through its builder in a session of this bridge; no measurement recorded"
+  },
+  "TGVDenoise": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "linear crop, strength 5, edge protection 0.002: noise /48, but star FWHM 4.3 -> 10.4 px (edge protection must be near the noise level for linear data)"
+  },
+  "TIFF export (save_tiff16)": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "16-bit TIFF with an embedded sRGB profile, read back with tifffile: uint16, profile present, within 1 step of round(x*65535)"
+  },
+  "UnsharpMask": {
+   "pixinsight": "1.9.5-1706",
+   "date": "2026-12-03",
+   "measured": "out = x + a*(x - G_sigma(x)): median difference 1.8e-6, at most 2.9e-3 in star cores"
+  }
+ }
+}

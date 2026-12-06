@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astro-rsi"
+dynamic = ["version"]
+description = "Astrophotography post-processing as a loop (render, score, iterate): unattended, verified PixInsight sessions and defect gates"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Shuolei Wang" }]
+keywords = ["astrophotography", "PixInsight", "post-processing", "automation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Astronomy",
+]
+dependencies = [
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "astropy>=6.1",
+  "sep>=1.4",
+  "tifffile>=2024.8.10",
+  "imagecodecs>=2024.6.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.scripts]
+astro-rsi = "astro_rsi.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "astro_rsi.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+astro_rsi = ["pi/*.js", "pi/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
