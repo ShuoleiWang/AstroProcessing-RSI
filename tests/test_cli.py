@@ -162,3 +162,25 @@ def test_an_authors_range_changes_the_verdict(crushed_picture, tmp_path, capsys)
     argv = ["gates", str(crushed_picture), "--pixel-scale", PIXEL_SCALE, "--ranges", str(ranges)]
     assert cli.main(argv) == cli.EXIT_OK
     assert "| black_clip | NO_VETO |" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------
+# run
+# --------------------------------------------------------------------------
+
+
+def test_run_publishes_with_the_gates_exit_code_and_refuses_an_existing_output(tmp_path, capsys):
+    engine = build_engine_dir(tmp_path / "engine", filters=("R", "G", "B"), cube=False, n_stars=40)
+    ranges = tmp_path / "ranges.json"
+    ranges.write_text(json.dumps({"sky_level": {"high": 0.05, "unit": "display"}}))
+    argv = ["run", str(engine), "--output", str(tmp_path / "out")]
+
+    assert cli.main([*argv, "--ranges", str(ranges)]) == cli.EXIT_VETOED
+    line = last_line(capsys)
+    assert line.startswith("run published out (sha256:") and line.endswith("(sky_level)")
+    assert (tmp_path / "out" / "candidate.tif").is_file()  # published with its veto on record
+
+    assert cli.main(argv) == cli.EXIT_USAGE
+    assert (
+        last_line(capsys) == "run refused: out exists: outputs are create-only, choose a new folder"
+    )

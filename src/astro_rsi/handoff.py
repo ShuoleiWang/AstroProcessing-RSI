@@ -10,7 +10,6 @@ masters that has no receipt, so nothing in it can be verified.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import re
@@ -25,6 +24,7 @@ from astropy.time import Time
 from astropy.wcs import WCS, FITSFixedWarning
 
 from .contracts import EMISSION_LINES, Channel, ChannelRole, Handoff
+from .receipt import sha256_file
 
 _ROLES: dict[str, ChannelRole] = {
     "l": "luminance",
@@ -222,14 +222,6 @@ def _recorded_hashes(receipt: dict) -> dict[str, str]:
     return out
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 22), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _verify_masters(paths: list[Path], hashes: dict[str, str]) -> bool | None:
     """True when every master's SHA-256 equals the receipt's; None when the receipt records no
     hashes; ValueError for a mismatch or a master the receipt does not list."""
@@ -241,7 +233,7 @@ def _verify_masters(paths: list[Path], hashes: dict[str, str]) -> bool | None:
             raise ValueError(
                 f"{path.name}: the engine's receipt records hashes but not this file's"
             )
-        if _sha256(path) != recorded:
+        if sha256_file(path) != recorded:
             raise ValueError(
                 f"{path.name}: SHA-256 differs from the engine's receipt: "
                 "the master changed after publication"

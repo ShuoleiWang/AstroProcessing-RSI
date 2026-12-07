@@ -7,11 +7,11 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
 [![MIT](https://img.shields.io/badge/license-MIT-2ea44f)](../LICENSE)
 
-[English](../README.md) · [架构](architecture.md) · [PixInsight 桥接](pixinsight-bridge.md) · [缺陷检查](gates.md) · [参与贡献](../CONTRIBUTING.md)
+[English](../README.md) · [架构](architecture.md) · [运行流程](run.md) · [PixInsight 桥接](pixinsight-bridge.md) · [缺陷检查](gates.md) · [参与贡献](../CONTRIBUTING.md)
 
-> **0.1 版是地基，还不是完整的循环。** 它能检查一台机器是否就绪、读取并测量一组主帧、给一张成品图的缺陷打分，并能从
-> Python 驱动 PixInsight。它还不能把主帧变成成品图：做这件事的"配方"正在真实数据上验证，会一个一个公开
-> （见[路线图](#路线图)）。
+> **0.2 版搭好了循环的骨架，还不是完整的循环。** `run` 把一组主帧变成一个发布出来的文件夹：一张候选图、每个检查项在
+> 这张图上量到的数值、一份审阅单和一份回执。候选图目前只是起点：主帧原样经过一条色调曲线。把它变成值得评判的图的那些
+> PixInsight 阶段正在真实数据上验证，会一个一个公开（见[路线图](#路线图)）。
 
 ## 为什么做这个
 
@@ -42,6 +42,7 @@
 | `astro-rsi doctor` | 报告这台机器为 PixInsight 各步骤准备了什么：程序及其模块、RC-Astro 模型、Gaia 与 MARS 数据库、滤镜曲线。 | 需已安装 |
 | `astro-rsi preflight` | 读取 Ultra-Fast WBPP 发布的文件夹，按引擎回执里的 SHA-256 核对每张主帧（回执没有记录时会注明），逐通道测量天光、噪声、星点和采样，报告这批数据能呈现什么、不能呈现什么。 | 不需要 |
 | `astro-rsi gates` | 测量一张成品图（TIFF、PNG 或 JPEG）的缺陷，并把每个数值与允许范围比较。 | 不需要 |
+| `astro-rsi run` | 把一组主帧变成一个新文件夹：一张候选图、每个检查项在它上面量到的数值、一份审阅单，以及一份记下每个数字和每个文件 SHA-256 的回执。这一版的候选图只是起点：一条色调曲线，还没有 PixInsight 阶段。 | 不需要 |
 | `astro_rsi.pi`（Python 库） | PixInsight 桥接：在无人值守的实例里运行一组步骤，内置四十多个处理的构造函数。 | 需有授权 |
 
 ## 安装
@@ -60,7 +61,7 @@ make test
 
 ### 配置（`doctor` 和桥接需要）
 
-`preflight` 和 `gates` 不需要任何配置。PixInsight 相关步骤需要知道这台机器上的东西放在哪里：
+`preflight` 和 `gates` 不需要任何配置，这一版的 `run` 也不需要。PixInsight 相关步骤需要知道这台机器上的东西放在哪里：
 
 ```bash
 mkdir -p ~/.config/astro-rsi
@@ -185,7 +186,40 @@ gates: 1 veto(es) of 5 judged, 18 measured without a range, 0 not measured (sky_
 每个有范围的数值都测到了并且在范围内时，命令返回 0；有否决时返回 2；没有否决、但有带范围的数值没能测出时返回 3，
 所以可以用来给脚本把关。没有否决不等于批准。每个检查项的说明见 [gates.md](gates.md)。
 
-### 4. 从 Python 驱动 PixInsight
+### 4. 从主帧得到第一张候选图
+
+```bash
+.venv/bin/astro-rsi run ~/astro/my-target/output --output ~/astro/my-target/candidate-1
+```
+
+在同一组合成主帧上的输出（有删节）：
+
+```text
+masters: 4 channel(s) measured (LRGB)
+candidate: R, G, B through one tone curve
+| gate | verdict | value | allowed | samples | detail |
+|---|---|---|---|---|---|
+| sky_level | NO_RANGE | 0.1001 |  | 553 | mode of the darkest population (553 of 647 star-masked 21 px blocks); ... |
+| black_clip | NO_VETO | 0 | - .. 0 | 393216 | 0 of 393216 pixels with data have a channel at or below 1/65535 in a group ... |
+... (23 rows in all)
+run published candidate-1 (sha256:ee08b4d33d1a): gates: 0 veto(es) of 3 judged, 15 measured without a range, 5 not measured; no veto is not approval
+```
+
+新文件夹里有：
+
+| 文件 | 内容 |
+|---|---|
+| `candidate.tif` | 16 位 TIFF：红、绿、蓝三张主帧（三张不全时用亮度主帧，或仅有的那一张），各自从自己的天光本底出发，经过同一条色调曲线。背景中性、落在 0.10，天光噪声不被削掉。还没有做任何校准、锐化或降噪：它呈现的就是主帧里有什么。 |
+| `review.md` | 主帧的情况（preflight 报告）、候选图是怎么做出来的、检查项表格。 |
+| `receipt.json` | 这次运行的每一个数字，以及每张主帧和每个输出文件的 SHA-256；采用规范格式，回执的编号就是它自身的哈希。 |
+| `valid.npy` | 仅当有像素没有数据时（拼接图的边缘）才有：标出哪里有数据。检查项不统计没有数据的像素。 |
+
+这个文件夹要么完整出现，要么不出现。运行时先写进旁边的 `candidate-1.astro-rsi-staging`，最后一步才改名到位；
+运行失败会删掉它，什么也不发布；已存在的文件夹会被拒绝，绝不往里写。`--ranges` 的用法和退出码与 `gates` 相同：
+被否决的候选图照样发布，否决记录在案。`--loose-masters` 和 `--channel` 的用法与 `preflight` 相同。各阶段和回执的
+说明见 [run.md](run.md)。
+
+### 5. 从 Python 驱动 PixInsight
 
 ```python
 from pathlib import Path
@@ -241,10 +275,13 @@ flowchart LR
         R --> X[("PixInsight<br/>新的无人值守实例")]
         X --> V["保存的文件<br/>读回并核对"]
     end
-    subgraph picture [成品图]
+    subgraph picture [图像]
         I["TIFF / PNG / JPEG"] --> G["gates"]
         G --> T["数值与否决"]
     end
+    C -->|run| K["candidate.tif<br/>一条色调曲线"]
+    K --> G
+    T -->|run| O["发布的文件夹<br/>候选图、审阅单、回执"]
 ```
 
 | 模块 | 职责 |
@@ -256,6 +293,9 @@ flowchart LR
 | `pixels.py` | 为 PixInsight 准备图像：单位映射、它能正确读取的 WCS、只新建不覆盖的文件。 |
 | `pi/` | PixInsight 桥接。 |
 | `gates/` | 缺陷检查项及其范围。 |
+| `run.py` | 运行流程：从主帧到发布的文件夹。 |
+| `stretch.py` | 起点候选图用的色调曲线。 |
+| `receipt.py` | 回执的规范格式及其编号。 |
 | `cli.py` | 命令行。 |
 
 各模块之间的边界见 [architecture.md](architecture.md)。
@@ -264,8 +304,8 @@ flowchart LR
 
 在真实数据上验证之后，按这个顺序公开：
 
-1. **`run`**：PixInsight 里的线性阶段（坐标解析核对、分光光度色彩校准、梯度校正、反卷积、降噪），每一步都记入
-   回执，结果只新建不覆盖。
+1. **`run` 的线性阶段**：在色调曲线之前加入 PixInsight 会话（坐标解析核对、分光光度色彩校准、梯度校正、反卷积、
+   降噪），每一步都记入回执。
 2. **显示渲染**：一套由测量驱动、适用于各类视场的渲染，作者的选择写在一张小卡片上。
 3. **更多检查项**：亮星光晕与圆环、拼接缝、锐度突变、与作者认可的图对比。
 4. **标准**：取自作者亲自认可的成品图的范围，按天体类型、通道组合和采样区分。

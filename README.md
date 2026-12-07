@@ -7,12 +7,13 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
 [![MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-[简体中文](docs/README.zh-CN.md) · [Architecture](docs/architecture.md) · [PixInsight bridge](docs/pixinsight-bridge.md) · [Gates](docs/gates.md) · [Contributing](CONTRIBUTING.md)
+[简体中文](docs/README.zh-CN.md) · [Architecture](docs/architecture.md) · [The run](docs/run.md) · [PixInsight bridge](docs/pixinsight-bridge.md) · [Gates](docs/gates.md) · [Contributing](CONTRIBUTING.md)
 
-> **Version 0.1 is the foundation, not the whole loop.** It checks a machine, reads and
-> measures a set of masters, scores the defects of a finished picture, and drives
-> PixInsight from Python. It does not yet render a picture from masters; the recipes
-> that do are being validated on real data and are published one at a time
+> **Version 0.2 is the frame of the loop, not yet the whole loop.** `run` takes a set
+> of masters to a published folder: a candidate picture, the value of every gate on it,
+> a review sheet and a receipt. The candidate is still a starting point: the masters as
+> they are, through one tone curve. The PixInsight stages that turn it into a picture
+> worth judging are being validated on real data and are published one at a time
 > ([roadmap](#roadmap)).
 
 ## Why this exists
@@ -51,6 +52,7 @@ Three rules hold everywhere in the code:
 | `astro-rsi doctor` | Says what this machine has for the PixInsight steps: the application and its modules, RC-Astro models, Gaia and MARS databases, filter curves. | installed |
 | `astro-rsi preflight` | Reads the folder Ultra-Fast WBPP published, checks every master's SHA-256 against the engine's receipt (and says so when the receipt records none), measures sky, noise, stars and sampling per channel, and reports what the data can and cannot show. | no |
 | `astro-rsi gates` | Measures the defects of a finished picture (any TIFF, PNG or JPEG) and judges each value against a range. | no |
+| `astro-rsi run` | Takes a set of masters to a new folder: a candidate picture, the value of every gate on it, a review sheet, and a receipt with every number and every file's SHA-256. In this version the candidate is a starting point: one tone curve, no PixInsight stage yet. | no |
 | `astro_rsi.pi` (Python) | The PixInsight bridge: run a session of steps in an unattended instance, with builders for more than forty processes. | licensed |
 
 ## Install
@@ -70,8 +72,8 @@ take about two minutes.
 
 ### Configure (for `doctor` and the bridge)
 
-`preflight` and `gates` need no configuration. The PixInsight steps need to know where
-things are on this machine:
+`preflight` and `gates` need no configuration, and neither does `run` in this version.
+The PixInsight steps need to know where things are on this machine:
 
 ```bash
 mkdir -p ~/.config/astro-rsi
@@ -204,7 +206,43 @@ it, 2 with a veto, and 3 when nothing was vetoed but such a value could not be
 measured, so it can guard a script. No veto is not approval.
 [docs/gates.md](docs/gates.md) describes every gate.
 
-### 4. Drive PixInsight from Python
+### 4. A first candidate from the masters
+
+```bash
+.venv/bin/astro-rsi run ~/astro/my-target/output --output ~/astro/my-target/candidate-1
+```
+
+On the same synthetic masters (shortened):
+
+```text
+masters: 4 channel(s) measured (LRGB)
+candidate: R, G, B through one tone curve
+| gate | verdict | value | allowed | samples | detail |
+|---|---|---|---|---|---|
+| sky_level | NO_RANGE | 0.1001 |  | 553 | mode of the darkest population (553 of 647 star-masked 21 px blocks); ... |
+| black_clip | NO_VETO | 0 | - .. 0 | 393216 | 0 of 393216 pixels with data have a channel at or below 1/65535 in a group ... |
+... (23 rows in all)
+run published candidate-1 (sha256:ee08b4d33d1a): gates: 0 veto(es) of 3 judged, 15 measured without a range, 5 not measured; no veto is not approval
+```
+
+The new folder holds:
+
+| File | What it is |
+|---|---|
+| `candidate.tif` | A 16-bit TIFF of the red, green and blue masters (without all three: the luminance master, or the only master), each from its own sky through one tone curve. The sky is neutral at 0.10 and no sky noise is clipped. Nothing is calibrated, sharpened or denoised yet: it shows what the masters hold. |
+| `review.md` | What the masters are (the preflight report), how the candidate was formed, and the gate table. |
+| `receipt.json` | Every number of the run and the SHA-256 of every master and every file written, in a canonical form whose id is its own hash. |
+| `valid.npy` | Only when some pixels hold no data (a mosaic's border): where the data are. Those pixels are left out of the gates. |
+
+The folder appears whole or not at all. The run writes into
+`candidate-1.astro-rsi-staging` beside it and renames that into place last; a run that
+fails removes it and publishes nothing; an existing folder is refused, never written
+into. `--ranges` judges the candidate against your ranges as in `gates`, with the same
+exit codes: a candidate with a veto is still published, with the veto on record.
+`--loose-masters` and `--channel` work as in `preflight`.
+[docs/run.md](docs/run.md) describes the stages and the receipt.
+
+### 5. Drive PixInsight from Python
 
 ```python
 from pathlib import Path
@@ -267,10 +305,13 @@ flowchart LR
         R --> X[("PixInsight<br/>new unattended instance")]
         X --> V["saved files,<br/>read back and verified"]
     end
-    subgraph picture [Finished picture]
+    subgraph picture [Picture]
         I["TIFF / PNG / JPEG"] --> G["gates"]
         G --> T["values and vetoes"]
     end
+    C -->|run| K["candidate.tif<br/>one tone curve"]
+    K --> G
+    T -->|run| O["published folder<br/>candidate, review, receipt"]
 ```
 
 | Module | Role |
@@ -282,6 +323,9 @@ flowchart LR
 | `pixels.py` | Prepares images for PixInsight: unit mapping, the WCS it reads correctly, create-only files. |
 | `pi/` | The PixInsight bridge. |
 | `gates/` | The defect gates and their ranges. |
+| `run.py` | The run: masters to a published folder. |
+| `stretch.py` | The tone curve of the starting-point candidate. |
+| `receipt.py` | The receipt's canonical form and its id. |
 | `cli.py` | The command line. |
 
 [docs/architecture.md](docs/architecture.md) explains the boundaries between them.
@@ -290,9 +334,9 @@ flowchart LR
 
 Published when validated on real data, in this order:
 
-1. **`run`**: the linear stage in PixInsight (plate-solve check, spectrophotometric
-   colour calibration, gradient correction, deconvolution, noise reduction) with a
-   receipt for everything it did and create-only publication.
+1. **The linear stage of `run`**: PixInsight sessions in front of the tone curve
+   (plate-solve check, spectrophotometric colour calibration, gradient correction,
+   deconvolution, noise reduction), each recorded in the receipt.
 2. **The display render**: one measurement-driven render for every kind of field,
    with the author's choices on a small card.
 3. **More gates**: bright-star halos and rings, mosaic seams, sharpness steps,

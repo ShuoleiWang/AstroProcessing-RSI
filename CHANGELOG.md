@@ -3,6 +3,25 @@
 Notable changes, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 before 1.0 a minor version may change the public surface.
 
+## 0.2.0 (unreleased)
+
+The frame of the loop: a run from masters to a published, recorded candidate.
+
+- `astro-rsi run`: takes a set of masters to a new folder with a candidate picture
+  (`candidate.tif`), the value of every gate on it, a review sheet (`review.md`) and a
+  receipt (`receipt.json`). The folder is written in a staging folder and renamed
+  into place, so it appears whole or not at all; an existing folder is refused; a
+  failed run leaves nothing. The exit code is that of the gates, and a candidate
+  with a veto is published with the veto on record.
+- The candidate of this version is a starting point: the red, green and blue masters
+  (or the luminance master, or the only master), each from its own sky through one
+  tone curve that puts a neutral sky at 0.10 and clips no sky noise. No PixInsight
+  process runs yet.
+- The receipt is canonical JSON whose `receiptId` is its own SHA-256 without the wall
+  times: two runs of the same masters by the same version have the same id. It records
+  every master's and every output's SHA-256, the measured conditions, the tone curve,
+  the ranges and every gate result.
+
 ## 0.1.0 (unreleased)
 
 The foundation: no rendering recipe yet.
