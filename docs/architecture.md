@@ -1,15 +1,17 @@
 # Architecture
 
-Version 0.1 holds three paths that do not depend on each other, and the types they
-share. This page says what each module is responsible for, what it may know about,
-and the conventions that hold across them.
+Version 0.2 holds three paths that do not depend on each other, the types they share,
+and the run, which joins two of them. This page says what each module is responsible
+for, what it may know about, and the conventions that hold across them.
 
-## The three paths
+## The paths
 
 ```
 masters ──► handoff ──► conditions ──► preflight ──► report
 session ──► pi.script ──► PixInsight ──► pi.readback ──► verified files
 picture ──► gates.base ──► gates.* ──► verdicts
+
+run:  masters ──► conditions ──► candidate ──► gates ──► review + receipt ──► published folder
 ```
 
 1. **Masters to report.** `handoff` reads the folder the engine published into a
@@ -22,9 +24,11 @@ picture ──► gates.base ──► gates.* ──► verdicts
    saved file back.
 3. **Picture to verdicts.** `gates` reads a finished picture as a display image, runs
    every gate, and judges each value against a range.
-
-The run that will join them (masters through PixInsight to a picture the
-gates then measure) is not in this version.
+4. **The run.** `run` measures the masters, forms a candidate picture from them,
+   measures the candidate with the gates, records everything in a review sheet and a
+   receipt, and publishes the folder ([run.md](run.md)). The candidate of this
+   version is formed without PixInsight; the linear stage will put sessions of the
+   second path between the conditions and the candidate.
 
 ## Modules
 
@@ -49,12 +53,17 @@ gates then measure) is not in this version.
 | `gates/_common.py` | What several gates share: the star list, the sky mask, the sky blocks, strip-wise filters. | |
 | `gates/<name>.py` | One defect each. | Each other. |
 | `gates/ranges.py` | The universal ranges and an author's ranges file. | |
+| `run.py` | The run's stages in order, its staging folder and the exclusive rename that publishes it. | PixInsight (in this version). |
+| `stretch.py` | The tone curve of the starting-point candidate: each plane from its own sky, one curve for all. | Files, gates. |
+| `receipt.py` | The receipt's canonical form, its id, and the SHA-256 of a file. | What a receipt records. |
 | `cli.py` | The command line: parse, call, print one conclusion line, set the exit code. | |
 
 Modules exchange the types in `contracts.py`, and the three paths do not import each
-other, with two small exceptions: `preflight` uses `pixels` to say what PixInsight
-will read of a WCS, and the command line uses `pi/paths.py` to keep folders out of
-its conclusion lines.
+other, with small exceptions: `preflight` uses `pixels` to say what PixInsight will
+read of a WCS, `handoff` takes the SHA-256 of a file from `receipt`, and the command
+line uses `pi/paths.py` to keep folders out of its conclusion lines. `run` is the one
+module that calls across the paths: it measures conditions, puts the preflight report
+into the review sheet, writes the candidate through `pixels` and runs the gates.
 
 ## Conventions
 
@@ -92,7 +101,9 @@ the target folder and links it into place, which fails if the name appeared in t
 meantime (on a file system without hard links it checks, then renames). The runner
 refuses a session whose work folder already holds a script, a result or a log, and
 one whose save target exists. The one existing file the bridge ever replaces is the
-RC-Astro settings file, when it puts it back as it was.
+RC-Astro settings file, when it puts it back as it was. `run` refuses an output folder
+that exists, writes into a staging folder beside it and publishes with a rename that
+fails if the name was taken during the run.
 
 **Fail closed.** A session is `OK` only when every step reported success and every
 saved file, read back, has the shape, the count of finite samples and the channel
@@ -100,7 +111,9 @@ medians PixInsight recorded for it. A gate that cannot measure returns
 `NOT_MEASURED` with the reason; a gate that raises is reported the same way, never
 skipped; and the `gates` command does not exit 0 when a value that has a range could
 not be measured. A value with no range is `NO_RANGE`, which is not a pass either: it
-is a number waiting for someone to say what they accept.
+is a number waiting for someone to say what they accept. A run that fails removes its
+staging folder and publishes nothing; a candidate with a veto is published with the
+veto in its receipt, and the exit code says so.
 
 ## Testing
 

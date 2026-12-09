@@ -636,3 +636,25 @@ def run_gates(
     """Run every registered gate (or those named in ``only``) on ``image`` and judge each
     measure against ``ranges`` (result id -> allowed range)."""
     return tuple(judge(m, ranges) for m in measure_all(image, only=only))
+
+
+def _bound(x: float | None) -> str:
+    return "-" if x is None else f"{x:g}"
+
+
+def gate_table(results: Sequence[GateResult]) -> list[str]:
+    """The results as a Markdown table, one row per measured value."""
+    lines = [
+        "| gate | verdict | value | allowed | samples | detail |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in results:
+        value = "n/a" if r.value is None else f"{r.value:.4g}"
+        allowed = (
+            "" if r.allowed is None else f"{_bound(r.allowed.low)} .. {_bound(r.allowed.high)}"
+        )
+        detail = r.detail.replace("|", "/")
+        if len(detail) > 160:
+            detail = detail[:157] + "..."
+        lines.append(f"| {r.gate} | {r.verdict} | {value} | {allowed} | {r.samples} | {detail} |")
+    return lines

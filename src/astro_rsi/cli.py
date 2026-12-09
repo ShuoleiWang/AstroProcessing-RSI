@@ -1,11 +1,12 @@
-"""``astro-rsi``: doctor, preflight, gates.
+"""``astro-rsi``: doctor, preflight, gates, run.
 
 Every command prints one conclusion line last, on every exit path.
 
-Exit codes: 0 done (for ``gates``: every value that has a range was measured and lies
-inside it); 2 ``gates`` found at least one veto; 3 ``gates`` found no veto but could not
-measure a value that has a range; 1 the command failed; 64 the command line was refused
-(EX_USAGE).
+Exit codes: 0 done (for ``gates`` and ``run``: every value that has a range was measured
+and lies inside it); 2 the gates found at least one veto; 3 they found no veto but could
+not measure a value that has a range; 1 the command failed (``run``: nothing was
+published); 64 the command line was refused (EX_USAGE). ``run`` publishes its folder
+with exit codes 0, 2 and 3 alike: the candidate's defects are part of the record.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import __version__
-from .contracts import GateResult, Handoff
+from .contracts import GateResult, Handoff, Range
 
 EXIT_OK, EXIT_FAILED, EXIT_VETOED, EXIT_UNJUDGED, EXIT_USAGE = 0, 1, 2, 3, 64
 
@@ -96,41 +97,18 @@ def cmd_preflight(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------
 
 
-def _bound(x: float | None) -> str:
-    return "-" if x is None else f"{x:g}"
+def load_author_ranges(path: str | None) -> dict[str, Range]:
+    """The ranges of ``--ranges``, or the universal ones without it."""
+    from .gates import UNIVERSAL_RANGES, RangesError, load_ranges
 
-
-def gate_table(results: Sequence[GateResult]) -> list[str]:
-    """The results as a Markdown table, one row per measured value."""
-    lines = [
-        "| gate | verdict | value | allowed | samples | detail |",
-        "|---|---|---|---|---|---|",
-    ]
-    for r in results:
-        value = "n/a" if r.value is None else f"{r.value:.4g}"
-        allowed = (
-            "" if r.allowed is None else f"{_bound(r.allowed.low)} .. {_bound(r.allowed.high)}"
-        )
-        detail = r.detail.replace("|", "/")
-        if len(detail) > 160:
-            detail = detail[:157] + "..."
-        lines.append(f"| {r.gate} | {r.verdict} | {value} | {allowed} | {r.samples} | {detail} |")
-    return lines
-
-
-def cmd_gates(args: argparse.Namespace) -> int:
-    from .gates import UNIVERSAL_RANGES, RangesError, load_display, load_ranges, run_gates
-
-    if not args.pixel_scale > 0:
-        raise UsageError("--pixel-scale must be positive")
     try:
-        ranges = load_ranges(args.ranges) if args.ranges else UNIVERSAL_RANGES
+        return load_ranges(path) if path else UNIVERSAL_RANGES
     except RangesError as exc:
         raise UsageError(str(exc)) from None
-    valid = Path(args.valid) if args.valid else None
-    image = load_display(Path(args.image), args.pixel_scale, valid=valid)
-    results = run_gates(image, ranges)
-    print("\n".join(gate_table(results)))
+
+
+def gates_outcome(results: Sequence[GateResult]) -> tuple[str, int]:
+    """What the gates found, as one sentence, and the exit code that stands for it."""
     count = {
         v: sum(r.verdict == v for r in results)
         for v in ("VETO", "NO_VETO", "NO_RANGE", "NOT_MEASURED")
@@ -139,7 +117,7 @@ def cmd_gates(args: argparse.Namespace) -> int:
     # a value that has a range but could not be measured was not cleared: never exit 0 on it
     unjudged = [r.gate for r in results if r.verdict == "NOT_MEASURED" and r.allowed is not None]
     line = (
-        f"gates: {count['VETO']} veto(es) of {count['VETO'] + count['NO_VETO']} judged, "
+        f"{count['VETO']} veto(es) of {count['VETO'] + count['NO_VETO']} judged, "
         f"{count['NO_RANGE']} measured without a range, {count['NOT_MEASURED']} not measured"
     )
     if vetoes:
@@ -148,8 +126,40 @@ def cmd_gates(args: argparse.Namespace) -> int:
         line += f"; has a range but could not be measured: {', '.join(unjudged)}"
     if not vetoes and not unjudged:
         line += "; no veto is not approval"
-    code = EXIT_VETOED if vetoes else EXIT_UNJUDGED if unjudged else EXIT_OK
-    return _conclude(line, code)
+    return line, EXIT_VETOED if vetoes else EXIT_UNJUDGED if unjudged else EXIT_OK
+
+
+def cmd_gates(args: argparse.Namespace) -> int:
+    from .gates import gate_table, load_display, run_gates
+
+    if not args.pixel_scale > 0:
+        raise UsageError("--pixel-scale must be positive")
+    ranges = load_author_ranges(args.ranges)
+    valid = Path(args.valid) if args.valid else None
+    image = load_display(Path(args.image), args.pixel_scale, valid=valid)
+    results = run_gates(image, ranges)
+    print("\n".join(gate_table(results)))
+    line, code = gates_outcome(results)
+    return _conclude(f"gates: {line}", code)
+
+
+# --------------------------------------------------------------------------
+# run
+# --------------------------------------------------------------------------
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    from .run import RunRefused, run
+
+    ranges = load_author_ranges(args.ranges)
+    handoff = open_handoff(Path(args.masters), args.loose_masters, args.channel)
+    try:
+        result = run(handoff, Path(args.output), ranges)
+    except RunRefused as exc:
+        raise UsageError(str(exc)) from None
+    line, code = gates_outcome(result.gates)
+    receipt = result.receipt_id[:19]
+    return _conclude(f"run published {result.output.name} ({receipt}): gates: {line}", code)
 
 
 # --------------------------------------------------------------------------
@@ -157,11 +167,32 @@ def cmd_gates(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------
 
 
+RANGES_HELP = "the ranges the author accepts, by result id"
+
+
+def _masters_arguments(command: argparse.ArgumentParser) -> None:
+    """The arguments that name a set of masters."""
+    command.add_argument("masters", help="the folder Ultra-Fast WBPP published")
+    command.add_argument(
+        "--loose-masters",
+        action="store_true",
+        help="the folder holds linear masters without an engine receipt (nothing can be verified)",
+    )
+    command.add_argument(
+        "--channel",
+        action="append",
+        metavar="FILE=TOKEN",
+        help="with --loose-masters: read only the files named this way, under these filters "
+        "(otherwise each file's FILTER keyword names it)",
+    )
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="astro-rsi",
         description=(
-            "Astrophotography post-processing: check a machine, measure masters, score a picture."
+            "Astrophotography post-processing: check a machine, measure masters, "
+            "score a picture, publish a candidate."
         ),
     )
     p.add_argument("--version", action="version", version=f"astro-rsi {__version__}")
@@ -172,35 +203,30 @@ def parser() -> argparse.ArgumentParser:
     pf = sub.add_parser(
         "preflight", help="verify a set of masters and report what the data can show"
     )
-    pf.add_argument("masters", help="the folder Ultra-Fast WBPP published")
-    pf.add_argument(
-        "--loose-masters",
-        action="store_true",
-        help="the folder holds linear masters without an engine receipt (nothing can be verified)",
-    )
-    pf.add_argument(
-        "--channel",
-        action="append",
-        metavar="FILE=TOKEN",
-        help="with --loose-masters: read only the files named this way, under these filters "
-        "(otherwise each file's FILTER keyword names it)",
-    )
+    _masters_arguments(pf)
 
     g = sub.add_parser("gates", help="measure the defects of a finished picture")
     g.add_argument("image", help="a 16- or 8-bit TIFF or PNG, or a JPEG")
     g.add_argument(
         "--pixel-scale", type=float, required=True, metavar="ARCSEC", help="arcsec per pixel"
     )
-    g.add_argument("--ranges", metavar="JSON", help="the ranges the author accepts, by result id")
+    g.add_argument("--ranges", metavar="JSON", help=RANGES_HELP)
     g.add_argument(
         "--valid",
         metavar="MASK",
         help="validity mask on the image's grid (FITS, .npy or TIFF; non-zero = data)",
     )
+
+    r = sub.add_parser(
+        "run", help="publish a candidate picture from a set of masters, scored and recorded"
+    )
+    _masters_arguments(r)
+    r.add_argument("--output", required=True, metavar="FOLDER", help="a new folder to publish")
+    r.add_argument("--ranges", metavar="JSON", help=RANGES_HELP)
     return p
 
 
-COMMANDS = {"doctor": cmd_doctor, "preflight": cmd_preflight, "gates": cmd_gates}
+COMMANDS = {"doctor": cmd_doctor, "preflight": cmd_preflight, "gates": cmd_gates, "run": cmd_run}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
