@@ -43,6 +43,7 @@
 | `astro-rsi preflight` | 读取 Ultra-Fast WBPP 发布的文件夹，按引擎回执里的 SHA-256 核对每张主帧（回执没有记录时会注明），逐通道测量天光、噪声、星点和采样，报告这批数据能呈现什么、不能呈现什么。 | 不需要 |
 | `astro-rsi gates` | 测量一张成品图（TIFF、PNG 或 JPEG）的缺陷，并把每个数值与允许范围比较。 | 不需要 |
 | `astro-rsi run` | 把一组主帧变成一个新文件夹：一张候选图、每个检查项在它上面量到的数值、一份审阅单，以及一份记下每个数字和每个文件 SHA-256 的回执。这一版的候选图只是起点：一条色调曲线，还没有 PixInsight 阶段。 | 不需要 |
+| `astro-rsi verify` | 按回执核对一个已发布的文件夹：回执本身完好，文件夹里的文件与回执记录的一一对应，大小和 SHA-256 都一致。 | 不需要 |
 | `astro_rsi.pi`（Python 库） | PixInsight 桥接：在无人值守的实例里运行一组步骤，内置四十多个处理的构造函数。 | 需有授权 |
 
 ## 安装
@@ -218,6 +219,8 @@ run published candidate-1 (sha256:ee08b4d33d1a): gates: 0 veto(es) of 3 judged, 
 运行失败会删掉它，什么也不发布；已存在的文件夹会被拒绝，绝不往里写。`--ranges` 的用法和退出码与 `gates` 相同：
 被否决的候选图照样发布，否决记录在案。`--loose-masters` 和 `--channel` 的用法与 `preflight` 相同。各阶段和回执的
 说明见 [run.md](run.md)。
+
+之后可以用 `astro-rsi verify ~/astro/my-target/candidate-1` 核对这个文件夹是否仍与回执记录的一致。
 
 ### 5. 从 Python 驱动 PixInsight
 

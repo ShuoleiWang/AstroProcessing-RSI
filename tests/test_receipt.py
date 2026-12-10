@@ -8,7 +8,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from astro_rsi.receipt import canonical, receipt_id, write_receipt
+from astro_rsi.receipt import (
+    ReceiptError,
+    canonical,
+    file_entry,
+    receipt_id,
+    verify_folder,
+    write_receipt,
+)
 
 
 def test_a_receipt_is_canonical_and_its_id_ignores_only_the_wall_times(tmp_path):
@@ -36,3 +43,36 @@ def test_a_receipt_is_canonical_and_its_id_ignores_only_the_wall_times(tmp_path)
     with pytest.raises(FileExistsError):
         write_receipt(tmp_path / "first.json", body)
     assert (tmp_path / "first.json").read_bytes() == raw
+
+
+def test_a_folder_verifies_until_a_file_or_the_receipt_changes(tmp_path):
+    folder = tmp_path / "out"
+    folder.mkdir()
+    (folder / "candidate.tif").write_bytes(b"pixels")
+    (folder / "review.md").write_text("# Review\n")
+    outputs = [file_entry(p) for p in sorted(folder.iterdir())]
+    written = write_receipt(folder / "receipt.json", {"outputs": outputs})
+
+    (folder / ".DS_Store").write_bytes(b"not part of a run")
+    assert verify_folder(folder) == written
+
+    (folder / "extra.txt").write_text("added later")
+    with pytest.raises(ReceiptError, match="extra.txt: in the folder, not recorded"):
+        verify_folder(folder)
+    (folder / "extra.txt").unlink()
+
+    (folder / "candidate.tif").write_bytes(b"pixelz")
+    with pytest.raises(ReceiptError, match="candidate.tif: size or SHA-256 differs"):
+        verify_folder(folder)
+    (folder / "candidate.tif").unlink()
+    with pytest.raises(ReceiptError, match="candidate.tif: recorded in the receipt, missing"):
+        verify_folder(folder)
+    (folder / "candidate.tif").write_bytes(b"pixels")
+
+    edited = {**written, "outputs": []}
+    (folder / "receipt.json").write_bytes(canonical(edited) + b"\n")
+    with pytest.raises(ReceiptError, match="receiptId does not match"):
+        verify_folder(folder)
+    (folder / "receipt.json").write_text(json.dumps(written, indent=2))
+    with pytest.raises(ReceiptError, match="not in the canonical form"):
+        verify_folder(folder)

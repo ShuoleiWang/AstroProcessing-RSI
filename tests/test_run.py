@@ -14,7 +14,7 @@ from astro_rsi import __version__
 from astro_rsi import run as run_module
 from astro_rsi.gates import UNIVERSAL_RANGES
 from astro_rsi.handoff import read_handoff
-from astro_rsi.receipt import file_entry, receipt_id
+from astro_rsi.receipt import file_entry, receipt_id, verify_folder
 from astro_rsi.run import STAGING_SUFFIX, RunRefused, RunResult, run
 
 
@@ -51,7 +51,7 @@ def test_a_run_publishes_a_candidate_its_gate_values_and_a_receipt(masters, publ
     ]
     assert not staging_of(output).exists()
 
-    receipt = json.loads((output / "receipt.json").read_text())
+    receipt = verify_folder(output)
     assert receipt["receiptId"] == receipt_id(receipt) == published.receipt_id
     assert receipt["tool"] == {"name": "astro-rsi", "version": __version__}
     assert receipt["outputs"] == [file_entry(output / n) for n in ("candidate.tif", "review.md")]

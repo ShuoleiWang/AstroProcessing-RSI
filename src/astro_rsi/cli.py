@@ -1,4 +1,4 @@
-"""``astro-rsi``: doctor, preflight, gates, run.
+"""``astro-rsi``: doctor, preflight, gates, run, verify.
 
 Every command prints one conclusion line last, on every exit path.
 
@@ -7,6 +7,7 @@ and lies inside it); 2 the gates found at least one veto; 3 they found no veto b
 not measure a value that has a range; 1 the command failed (``run``: nothing was
 published); 64 the command line was refused (EX_USAGE). ``run`` publishes its folder
 with exit codes 0, 2 and 3 alike: the candidate's defects are part of the record.
+``verify`` exits 1 when a folder is not as its receipt records.
 """
 
 from __future__ import annotations
@@ -163,6 +164,27 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 # --------------------------------------------------------------------------
+# verify
+# --------------------------------------------------------------------------
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    from .receipt import ReceiptError, verify_folder
+
+    folder = Path(args.folder)
+    try:
+        receipt = verify_folder(folder)
+    except ReceiptError as exc:
+        return _conclude(f"verify FAILED: {exc}", EXIT_FAILED)
+    files = len(receipt.get("outputs", []))
+    return _conclude(
+        f"verify OK: {folder.name} is as its receipt records "
+        f"({receipt['receiptId'][:19]}, {files} file(s))",
+        EXIT_OK,
+    )
+
+
+# --------------------------------------------------------------------------
 # the command line
 # --------------------------------------------------------------------------
 
@@ -223,10 +245,19 @@ def parser() -> argparse.ArgumentParser:
     _masters_arguments(r)
     r.add_argument("--output", required=True, metavar="FOLDER", help="a new folder to publish")
     r.add_argument("--ranges", metavar="JSON", help=RANGES_HELP)
+
+    v = sub.add_parser("verify", help="check a published folder against its receipt")
+    v.add_argument("folder", help="a folder `run` published")
     return p
 
 
-COMMANDS = {"doctor": cmd_doctor, "preflight": cmd_preflight, "gates": cmd_gates, "run": cmd_run}
+COMMANDS = {
+    "doctor": cmd_doctor,
+    "preflight": cmd_preflight,
+    "gates": cmd_gates,
+    "run": cmd_run,
+    "verify": cmd_verify,
+}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
