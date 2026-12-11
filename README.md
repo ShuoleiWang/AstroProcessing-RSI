@@ -53,6 +53,7 @@ Three rules hold everywhere in the code:
 | `astro-rsi preflight` | Reads the folder Ultra-Fast WBPP published, checks every master's SHA-256 against the engine's receipt (and says so when the receipt records none), measures sky, noise, stars and sampling per channel, and reports what the data can and cannot show. | no |
 | `astro-rsi gates` | Measures the defects of a finished picture (any TIFF, PNG or JPEG) and judges each value against a range. | no |
 | `astro-rsi run` | Takes a set of masters to a new folder: a candidate picture, the value of every gate on it, a review sheet, and a receipt with every number and every file's SHA-256. In this version the candidate is a starting point: one tone curve, no PixInsight stage yet. | no |
+| `astro-rsi verify` | Checks a published folder against its receipt: the receipt is intact, and the folder holds exactly the files it records, each with the recorded size and SHA-256. | no |
 | `astro_rsi.pi` (Python) | The PixInsight bridge: run a session of steps in an unattended instance, with builders for more than forty processes. | licensed |
 
 ## Install
@@ -241,6 +242,9 @@ into. `--ranges` judges the candidate against your ranges as in `gates`, with th
 exit codes: a candidate with a veto is still published, with the veto on record.
 `--loose-masters` and `--channel` work as in `preflight`.
 [docs/run.md](docs/run.md) describes the stages and the receipt.
+
+Later, `astro-rsi verify ~/astro/my-target/candidate-1` says whether the folder is
+still as its receipt records.
 
 ### 5. Drive PixInsight from Python
 

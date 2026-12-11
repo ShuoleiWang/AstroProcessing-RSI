@@ -6,7 +6,8 @@ written as its file name, never with its folder.
 
 The id is computed over the body without ``receiptId`` and without the wall times,
 which are recorded under keys named ``seconds`` and stay in the file: two runs of the
-same masters by the same version have the same id.
+same masters by the same version have the same id. `verify_folder` checks a published
+folder against its receipt.
 """
 
 from __future__ import annotations
@@ -84,4 +85,35 @@ def write_receipt(path: Path, body: Mapping[str, Any]) -> dict[str, Any]:
     receipt["receiptId"] = receipt_id(receipt)
     with open(path, "xb") as fh:
         fh.write(canonical(receipt) + b"\n")
+    return receipt
+
+
+class ReceiptError(ValueError):
+    """A folder is not as its receipt records; the message names what differs."""
+
+
+def verify_folder(folder: Path) -> dict[str, Any]:
+    """The receipt of a published folder, after checking that it is intact (canonical form,
+    its own id) and that the folder holds exactly the files it records, each with the
+    recorded size and SHA-256. Files whose names start with a dot are not part of a run.
+    ReceiptError names the first difference."""
+    folder = Path(folder)
+    try:
+        raw = (folder / RECEIPT_NAME).read_bytes()
+        receipt = json.loads(raw)
+    except (OSError, ValueError):
+        raise ReceiptError(f"{folder.name}: no readable {RECEIPT_NAME}") from None
+    if not isinstance(receipt, dict) or raw != canonical(receipt) + b"\n":
+        raise ReceiptError(f"{RECEIPT_NAME}: not in the canonical form")
+    if receipt.get("receiptId") != receipt_id(receipt):
+        raise ReceiptError(f"{RECEIPT_NAME}: its receiptId does not match its content")
+    recorded = {entry["name"]: entry for entry in receipt.get("outputs", [])}
+    present = {p.name for p in folder.iterdir() if not p.name.startswith(".")} - {RECEIPT_NAME}
+    for name in sorted(recorded.keys() | present):
+        if name not in present:
+            raise ReceiptError(f"{name}: recorded in the receipt, missing from the folder")
+        if name not in recorded:
+            raise ReceiptError(f"{name}: in the folder, not recorded in the receipt")
+        if file_entry(folder / name) != recorded[name]:
+            raise ReceiptError(f"{name}: size or SHA-256 differs from the receipt")
     return receipt

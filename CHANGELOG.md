@@ -21,6 +21,9 @@ The frame of the loop: a run from masters to a published, recorded candidate.
   times: two runs of the same masters by the same version have the same id. It records
   every master's and every output's SHA-256, the measured conditions, the tone curve,
   the ranges and every gate result.
+- `astro-rsi verify`: checks a published folder against its receipt (the receipt's
+  canonical form and id; exactly the recorded files, each with the recorded size and
+  SHA-256) and names the first difference.
 
 ## 0.1.0 (unreleased)
 

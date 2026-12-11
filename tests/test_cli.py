@@ -184,3 +184,28 @@ def test_run_publishes_with_the_gates_exit_code_and_refuses_an_existing_output(t
     assert (
         last_line(capsys) == "run refused: out exists: outputs are create-only, choose a new folder"
     )
+
+
+# --------------------------------------------------------------------------
+# verify
+# --------------------------------------------------------------------------
+
+
+def test_verify_says_whether_a_folder_is_as_its_receipt_records(tmp_path, capsys):
+    from astro_rsi.receipt import file_entry, write_receipt
+
+    folder = tmp_path / "out"
+    folder.mkdir()
+    (folder / "candidate.tif").write_bytes(b"pixels")
+    written = write_receipt(
+        folder / "receipt.json", {"outputs": [file_entry(folder / "candidate.tif")]}
+    )
+
+    assert cli.main(["verify", str(folder)]) == cli.EXIT_OK
+    expected = f"verify OK: out is as its receipt records ({written['receiptId'][:19]}, 1 file(s))"
+    assert last_line(capsys) == expected
+
+    (folder / "candidate.tif").write_bytes(b"pixelz")
+    assert cli.main(["verify", str(folder)]) == cli.EXIT_FAILED
+    line = "verify FAILED: candidate.tif: size or SHA-256 differs from the receipt"
+    assert last_line(capsys) == line

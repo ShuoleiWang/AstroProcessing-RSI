@@ -55,7 +55,7 @@ run:  masters ──► conditions ──► candidate ──► gates ──►
 | `gates/ranges.py` | The universal ranges and an author's ranges file. | |
 | `run.py` | The run's stages in order, its staging folder and the exclusive rename that publishes it. | PixInsight (in this version). |
 | `stretch.py` | The tone curve of the starting-point candidate: each plane from its own sky, one curve for all. | Files, gates. |
-| `receipt.py` | The receipt's canonical form, its id, and the SHA-256 of a file. | What a receipt records. |
+| `receipt.py` | The receipt's canonical form, its id, the SHA-256 of a file, and the check of a published folder against its receipt. | What a receipt records. |
 | `cli.py` | The command line: parse, call, print one conclusion line, set the exit code. | |
 
 Modules exchange the types in `contracts.py`, and the three paths do not import each

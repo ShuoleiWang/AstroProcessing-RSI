@@ -106,3 +106,16 @@ recorded by name, never by path.
 and without anything recorded under a key named `seconds`. Two runs of the same
 masters by the same version therefore have the same id, and any change to a master, a
 measured value or an output changes it.
+
+## Verifying a folder
+
+```bash
+astro-rsi verify FOLDER
+```
+
+checks that `receipt.json` is in the canonical form and carries its own id, and that
+the folder holds exactly the files the receipt records, each with the recorded size
+and SHA-256. Files whose names start with a dot (a `.DS_Store`, for example) are not
+part of a run and are ignored. The command exits 0 when everything matches and 1 with
+the first difference named. The masters are not read: the receipt records their
+hashes, the folder does not hold them.
