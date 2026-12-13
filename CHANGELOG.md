@@ -24,6 +24,10 @@ The frame of the loop: a run from masters to a published, recorded candidate.
 - `astro-rsi verify`: checks a published folder against its receipt (the receipt's
   canonical form and id; exactly the recorded files, each with the recorded size and
   SHA-256) and names the first difference.
+- `skills/`: a library of processing experience for AI assistants in the Agent Skills
+  format (the default chain, star rendering, sky and background, image fidelity, the
+  review before delivery, PixInsight automation), with `AGENTS.md` as the entry point
+  and links from the folders in which assistants look for project skills.
 
 ## 0.1.0 (unreleased)
 

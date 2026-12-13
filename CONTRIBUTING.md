@@ -67,3 +67,18 @@ one; say in the pull request which version and build.
 3. Run it on a real PixInsight, measure the result against what the process should
    compute, and record that in `pi/verified.json`. `astro-rsi doctor` lists the
    builders that have no entry for the installed version.
+
+## Adding to a skill
+
+The skills under `skills/` hold processing experience for AI assistants.
+
+- A rule enters a skill only from a picture its author accepted, an acceptance
+  criterion its author stated, or a finding of a juried review. A method whose picture
+  is still waiting for a verdict stays out; a rejected method goes in as something to
+  avoid, with what it produced.
+- Write the rule, what goes wrong without it, and how to check it. State it without a
+  target's name, and give numbers with the conditions they were measured under.
+- No target names, positions, equipment or quoted verdicts.
+- A new skill is a folder with a `SKILL.md` in the Agent Skills format, a row in
+  `skills/README.md` and in `AGENTS.md`, and a link from `.claude/skills/` and
+  `.agents/skills/`. `tests/test_skills.py` checks all of that.
