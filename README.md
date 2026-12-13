@@ -55,6 +55,7 @@ Three rules hold everywhere in the code:
 | `astro-rsi run` | Takes a set of masters to a new folder: a candidate picture, the value of every gate on it, a review sheet, and a receipt with every number and every file's SHA-256. In this version the candidate is a starting point: one tone curve, no PixInsight stage yet. | no |
 | `astro-rsi verify` | Checks a published folder against its receipt: the receipt is intact, and the folder holds exactly the files it records, each with the recorded size and SHA-256. | no |
 | `astro_rsi.pi` (Python) | The PixInsight bridge: run a session of steps in an unattended instance, with builders for more than forty processes. | licensed |
+| [`skills/`](skills/README.md) | Processing experience as rules for AI assistants: what a finished picture must be, how to get there, how to check it. | no |
 
 ## Install
 
@@ -294,6 +295,18 @@ runnable script that also checks the result. What a session guarantees:
 [docs/pixinsight-bridge.md](docs/pixinsight-bridge.md) has the details, including the
 PixInsight behaviours a caller must know (results clipped to [0, 1] without notice; a
 WCS read mirrored).
+
+## Skills for AI assistants
+
+[`skills/`](skills/README.md) holds processing experience as rules an AI assistant can
+follow: the default chain, stars, sky and background, fidelity to the data, the review
+before delivery, and PixInsight automation. Each rule says what goes wrong without it
+and how to check it. The rules come from pictures their author accepted and from juried
+reviews of those pictures.
+
+An assistant that reads project skills finds them when it is opened in this repository;
+any other assistant starts from [`AGENTS.md`](AGENTS.md). The skills also work outside
+this repository: copy a skill folder into your assistant's skills folder.
 
 ## How it fits together
 

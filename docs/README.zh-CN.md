@@ -45,6 +45,7 @@
 | `astro-rsi run` | 把一组主帧变成一个新文件夹：一张候选图、每个检查项在它上面量到的数值、一份审阅单，以及一份记下每个数字和每个文件 SHA-256 的回执。这一版的候选图只是起点：一条色调曲线，还没有 PixInsight 阶段。 | 不需要 |
 | `astro-rsi verify` | 按回执核对一个已发布的文件夹：回执本身完好，文件夹里的文件与回执记录的一一对应，大小和 SHA-256 都一致。 | 不需要 |
 | `astro_rsi.pi`（Python 库） | PixInsight 桥接：在无人值守的实例里运行一组步骤，内置四十多个处理的构造函数。 | 需有授权 |
+| [`skills/`](../skills/README.md) | 写给 AI 助手的后期处理经验：成片应该是什么样、怎么做到、怎么检查。 | 不需要 |
 
 ## 安装
 
@@ -263,6 +264,15 @@ print(result.status, result.conclusion)
 
 细节见 [pixinsight-bridge.md](pixinsight-bridge.md)，其中也写了调用方必须知道的 PixInsight 行为（结果会被
 不加提示地截断到 [0, 1]；某些 WCS 会被镜像读取）。
+
+## 给 AI 助手的 skill 库
+
+[`skills/`](../skills/README.md) 把后期处理经验写成 AI 助手可以照做的规则：默认流程、星点、天空与背景、
+对数据的忠实、交付前的检查、PixInsight 自动化。每条规则都说明不这样做会出什么问题、怎么检查。
+规则来自作者认可的成片，以及这些成片收到的评审意见。
+
+支持项目级 skill 的助手在本仓库里打开就能找到它们；其他助手从 [`AGENTS.md`](../AGENTS.md) 开始。
+这些 skill 也可以脱离本仓库使用：把某个 skill 文件夹复制到你的助手的 skill 目录即可。
 
 ## 各部分如何配合
 
