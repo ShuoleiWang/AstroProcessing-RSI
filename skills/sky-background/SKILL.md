@@ -39,6 +39,14 @@ Find what it is. The fix differs for each cause.
   channel plus a low-order surface, and say how strong the rest is.
 - Lifting faint light needs this order: gradient, then scattered light, then the lift.
   Without the gradient removed, the corners count as sky and nothing can be lifted.
+- **Cirrus or flat residue?** Before lifting faint "cirrus", compare it with a
+  far-infrared dust map (IRAS 100 micron, or the extinction map made from it) on the
+  same grid. In one field the luminance followed the dust map with a correlation of
+  about 0.8: real. In another the "cirrus" was residue of flats that had been made from
+  the same sky, and East agreed with West all the same.
+- **After reducing the glows of bright stars, even the sky again**, without the cells
+  near bright stars, large galaxies and clusters (see `star-rendering`). A sky model
+  made before the glows changed leaves dark patches beside the stars.
 
 ## Smear and mottle
 

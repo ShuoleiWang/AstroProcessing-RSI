@@ -1,6 +1,6 @@
 ---
 name: pre-delivery-review
-description: Review a finished deep-sky astrophoto before showing, delivering or submitting it. Covers the checks to run and where to look, what juries mark down, what counts as done, and how to export. Use before handing over any candidate or final picture, before a submission to a juried site or a competition, after an author or a jury marks defects, and when writing the description of how a picture was made.
+description: Review a finished deep-sky astrophoto before showing, delivering or submitting it. Covers the checks to run and where to look, what juries mark down, what counts as done and as accepted, and how to export. Use before handing over any candidate or final picture, before a submission to a juried site or a competition, after an author or a jury marks defects, and when writing the description of how a picture was made.
 ---
 
 # Pre-delivery review
@@ -31,6 +31,9 @@ not mean the picture looks better: show the side-by-side with the previous versi
 | 100 % | grain, faint stars, texture, colour noise |
 | 3 to 8 x on the brightest stars | cores, rims, rings, spike colours |
 | Small stars inside a bright star's glow, stars on nebula | dark rings and pits |
+| The brightest stars in a field of 10 arcmin, beside reference stars of the same magnitude | a wide haze of scattered light, an outer circle, a dark disc |
+| Medium-bright stars with a visible glow | rhombic glows |
+| The colour layer alone, `0.5 + (RGB - Y) x 6`, on the brightest galaxies | flat colour discs, grey halos, colour noise |
 | The bright core | lost detail near white |
 | Frame edges and overlaps | borders, seams, steps in noise |
 | Both sides of a symmetric subject, inside and outside every mask | uneven texture |
@@ -39,7 +42,8 @@ not mean the picture looks better: show the side-by-side with the previous versi
 
 | Element | Must hold | Skill |
 |---|---|---|
-| Stars | white-hot centre from the curve, colour in the glow, no ring, plate, hard edge or pit; spikes keep their colours; size near the stack's | `star-rendering` |
+| Stars | white-hot centre from the curve, one colour through the glow, no ring, plate, hard edge or pit; glow round, growing with brightness, no wide haze far out; spikes keep their colours; size near the stack's | `star-rendering` |
+| Galaxies | colour falls off with the light out to the faint edge; no flat disc of colour with a hard edge and a grey halo | `deep-sky-processing` |
 | Faint stars | not smeared away, not green, not equal dots | `star-rendering` |
 | Sky | about 0.09 to 0.10, no pixel at zero, neutral over the whole frame | `sky-background` |
 | Grain | the stack's own; fine bands not zero; 4 px to 1 px ratio at most about 1.5 | `sky-background` |
@@ -82,11 +86,28 @@ not.
 - After a rejected full frame, the next thing shown is a window beside the reference at
   equal angular scale, and the author decides before another full render.
 
+## What counts as accepted
+
+A method is reused only when its picture was accepted, so record verdicts exactly.
+
+- Write down what the author said, in the author's words, with the date and what it was
+  about.
+- An approval covers the part that was named. An accepted glow does not accept the star
+  colours, the spikes or the galaxies of the same picture.
+- These are not approvals: a picture chosen for upload, a picture the author stopped
+  commenting on, a picture liked at a glance, a final version nobody commented on.
+  Label them as what they are.
+- A jury's marks say what the jury saw. They do not say that the author accepts the
+  method, and a picture can score well while it breaks one of the author's rules.
+
 ## Export
 
-- The master file is a full-resolution 16-bit TIFF (or PNG) in the native orientation.
-- JPEG only when the author or a site asks for it: quality 100, 4:4:4 chroma, sRGB
-  profile. Look at the 8-bit file for contour steps in the background.
+- One full-resolution file per version, in the native orientation. No previews and no
+  downscaled copies unless asked.
+- Ask the author which format. This project's author takes a JPEG (quality 100, 4:4:4
+  chroma, sRGB profile) and a 16-bit TIFF only on request. Keep the 16-bit render in the
+  work folder for later exports.
+- Look at the 8-bit file for contour steps in the background.
 - Insets and comparison boxes at full resolution: never downscale the field to fit an
   inset. Upsample at most 3 to 4 x, with a Lanczos kept inside the source's local range
   (plain Lanczos rings round stars).

@@ -48,6 +48,14 @@ tell these from real structure, so the eye is not the test.
   trusting it.
 - Fine structure near the noise that carries the picture is what an editor or a jury
   will question. Show it only at the strength the proof supports.
+- A lift of the faint end adds dots the data do not confirm. In one deep field about two
+  thirds of the faintest dots (display 0.02 to 0.04) were not confirmed between two
+  halves of the data; brighter sources were.
+- **Name a feature after checking it.** An arc near a galaxy cluster is called a lensed
+  image only after comparing it with space-telescope imagery of the field. In one field
+  only the giant arc was a lensed image; the other "arcs" were chains of small galaxies.
+- **Cirrus is checked against a far-infrared dust map** before it is lifted or named
+  (see `sky-background`).
 
 ## Deconvolution
 

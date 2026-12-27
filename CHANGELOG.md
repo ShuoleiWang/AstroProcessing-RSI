@@ -28,6 +28,23 @@ The frame of the loop: a run from masters to a published, recorded candidate.
   format (the default chain, star rendering, sky and background, image fidelity, the
   review before delivery, PixInsight automation), with `AGENTS.md` as the entry point
   and links from the folders in which assistants look for project skills.
+- `skills/`, second round, from the deep galaxy fields processed since:
+  - `star-rendering`: look at the untouched stars before any star step; the form every
+    accepted change of a glow had (the star's own profile times one smooth gain, the
+    same in every channel, ending in nothing); the wide haze of scattered light round
+    bright stars and its accepted reduction by one gain by angular distance; glow shape
+    (round against rhombic); one colour per star; the glow steps that were rejected and
+    what each produced; checks against the far sky and in fields of 10 arcmin.
+  - `deep-sky-processing`: a section on deep galaxy fields (galaxy colour that falls
+    off with the light, star removal and catalogues there) and the untouched-first
+    rule in the default chain.
+  - `sky-background`, `image-fidelity`: cirrus is tested against a far-infrared dust
+    map before it is lifted; a feature is named only after it was checked.
+  - `pre-delivery-review`: what counts as accepted (an approval covers the part that
+    was named), new places to look, and the export rule: one full-resolution file in
+    the format the author asks for, instead of a 16-bit TIFF by default.
+  - Removed from `star-rendering`: the upper limit on the saturation of blue stars,
+    which later measurements put in question.
 
 ## 0.1.0 (unreleased)
 

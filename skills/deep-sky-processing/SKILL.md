@@ -29,6 +29,8 @@ read them before the first render of every new target.
    sharpness or grain where two treatments meet.
 6. **The bright core keeps its detail.** A core shown at 0.85 or more of the display
    range was marked by a jury as close to overexposure.
+7. **Galaxies keep their colour to the edge.** Colour falls off with the light. No flat
+   disc of colour with a hard edge and a grey halo round it.
 
 ## The default chain
 
@@ -57,7 +59,11 @@ read them before the first render of every new target.
    - Anchor white on the brightest extended light, not on the peak of the brightest
      star. With white on a star's peak every faint object is compressed: the picture is
      dim and flat and the star's glow is a dim ball.
-8. **Stars** through one standard curve, screened on (see `star-rendering`).
+8. **Stars.** First look at the untouched master through the final curve: what reads
+   as fake round a star was nearly always added by processing. Where a star layer is
+   used, it goes through one standard curve and is screened on. In a deep galaxy field
+   leave the stars in the picture, or gate the star layer on a catalogue (see
+   `star-rendering`).
 9. **Saturation** with a curve under a lightness mask: none at the sky, full from a
    lightness of about 0.2. Saturation applied at every lightness amplifies colour noise
    at the sky and turns faint stars green.
@@ -69,6 +75,28 @@ For colour in PixInsight use the standard path: ChannelCombination, SPCC,
 BlurXTerminator, one linked stretch, LRGBCombination, a saturation curve under masks.
 Custom colour pipelines (ratio chroma from a separately stretched image, saturation
 multipliers, forced star colours) were rejected every time they were tried.
+
+## Deep galaxy fields
+
+Galaxy clusters, lens fields and other fields of many small galaxies.
+
+- **A star-removal tool removes compact galaxies and lensed arcs too** (see
+  `star-rendering`, "Dense star fields"). Leave the stars in, or gate the star layer on
+  a catalogue.
+- **A star catalogue lists galaxy nuclei as stars.** Separate stars from galaxies before
+  any step that acts at catalogued positions.
+- **Colour falls off with the light.** A colour rule that switches between "structure"
+  and "grey" paints every galaxy as a flat disc of colour with a hard edge and a grey
+  halo; it was rejected as a fault of the whole picture, not of one galaxy. Olive, green
+  or cyan outskirts are amplified colour noise, not colour.
+- **Check the colour layer alone** before delivery, `0.5 + (RGB - Y) x 6`, on the
+  brightest galaxies: the colour falls with the light, with no edge and no grey ring
+  where the light still stands above the sky.
+- **Sky near 0.09** of the display range, as an average over the sky.
+- **Bright field stars** carry most of what can look fake here (see `star-rendering`,
+  "Look at the untouched stars first" and "The wide haze of scattered light").
+- **Name a feature after checking it** (see `image-fidelity`): an arc near a cluster is
+  called a lensed image only after comparing it with space-telescope imagery.
 
 ## How to iterate
 
@@ -84,6 +112,10 @@ multipliers, forced star colours) were rejected every time they were tried.
   changing anything.
 - **When one defect is traced to the processing**, audit the whole frame for the same
   class with a measurement and fix it with one rule.
+- **When the same element needs a second patch**, stop and go back to the untouched
+  render of it. Each fix of a star broke another property of the same star: look at
+  core, glow, spikes and colour of the same stars side by side with the raw stack, the
+  last version and a reference star.
 - **When a look is rejected twice**, stop varying the same construction. Find how
   accepted pictures build that element and use their construction.
 - **A rule keyed on a typed position or a target's name is a manual step.** State it in
