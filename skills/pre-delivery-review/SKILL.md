@@ -1,6 +1,6 @@
 ---
 name: pre-delivery-review
-description: Review a finished deep-sky astrophoto before showing, delivering or submitting it. Covers the checks to run and where to look, what juries mark down, what counts as done and as accepted, and how to export. Use before handing over any candidate or final picture, before a submission to a juried site or a competition, after an author or a jury marks defects, and when writing the description of how a picture was made.
+description: Review a finished deep-sky astrophoto before showing, delivering or submitting it. Covers the checks to run and where to look, what juries mark down, blind comparison, what counts as done and as accepted, and how to export. Use before handing over any candidate or final picture, before a submission to a juried site or a competition, after an author or a jury marks defects, and when writing the description of how a picture was made.
 ---
 
 # Pre-delivery review
@@ -33,6 +33,8 @@ not mean the picture looks better: show the side-by-side with the previous versi
 | Small stars inside a bright star's glow, stars on nebula | dark rings and pits |
 | The brightest stars in a field of 10 arcmin, beside reference stars of the same magnitude | a wide haze of scattered light, an outer circle, a dark disc |
 | Medium-bright stars with a visible glow | rhombic glows |
+| A map of the light between the stars, beside the untouched stack | dust on one dead level, emission turned grey, patches |
+| The tiles where this version differs most from the last, at 400 % | outlines, hard edges, arcs and tinted pixels that a repair made |
 | The colour layer alone, `0.5 + (RGB - Y) x 6`, on the brightest galaxies | flat colour discs, grey halos, colour noise |
 | The bright core | lost detail near white |
 | Frame edges and overlaps | borders, seams, steps in noise |
@@ -75,10 +77,28 @@ When a site allows one resubmission, measure the jurors' marked crop itself befo
 calling a point answered. A proxy chosen by you can change while the marked stars do
 not.
 
+## Compare blind
+
+Before a new version is called better than the one it replaces:
+
+- Give both pictures to two reviewers who have seen neither (fresh assistant sessions
+  will do), under random letters, as a thumbnail, at screen size and as the same crops at
+  100 %. Do not say which is new, who made it or what changed.
+- Ask for a preference in percent, the reason, and the weakest point of each picture.
+- In one series four versions in a row lost to the one they were to replace, one of them
+  after its maker had called it a clear step forward. The fifth won and was delivered.
+- A reviewer's estimate compares two versions. It does not predict a jury and it is not
+  the author's verdict.
+
 ## Done
 
 - A defect visible in your own crops blocks delivery. Fix it, or say plainly "not done,
   this is wrong". Do not file it under known limits.
+- One exception, and it is the author's to make: a fault that shows only from 300 % in a
+  few places, when every repair does more harm. Name the fault, its place and what the
+  repairs cost. In one picture 9 of 75,000 stars had a faint dark blue rim. One repair
+  turned other stars cyan, one drew hard edges round the glows of the crowded field with
+  every count clean, and one changed 10 to 38 % of the pixels there. The rim stayed.
 - Before claiming that something is untouched (the halos, a companion galaxy, the
   sky), measure the difference from the accepted version there. It must be about zero.
 - A candidate labelled unfinished, with its residuals named, is welcome early. That is
@@ -104,9 +124,15 @@ A method is reused only when its picture was accepted, so record verdicts exactl
 
 - One full-resolution file per version, in the native orientation. No previews and no
   downscaled copies unless asked.
-- Ask the author which format. This project's author takes a JPEG (quality 100, 4:4:4
-  chroma, sRGB profile) and a 16-bit TIFF only on request. Keep the 16-bit render in the
-  work folder for later exports.
+- Ask the author which format. This project's author takes a JPEG (4:4:4 chroma, sRGB
+  profile), as small as the loss stays invisible, and a 16-bit TIFF only on request. Keep
+  the 16-bit render in the work folder for later exports.
+- To make a JPEG small without visible loss, keep the lowest chroma terms of the
+  quantisation table fine: dark brown dust holds two to four levels of colour, and coarse
+  steps break it into green and red blocks. Star fields gain from a flatter luminance
+  table. Measure with a perceptual metric (SSIMULACRA2) in several windows, the darkest
+  among them, and look at brightened dark parts at 300 %. A star field of 128 megapixels
+  went from 150 to 50 MB this way, at a score of 88 in its worst window.
 - Look at the 8-bit file for contour steps in the background.
 - Insets and comparison boxes at full resolution: never downscale the field to fit an
   inset. Upsample at most 3 to 4 x, with a Lanczos kept inside the source's local range

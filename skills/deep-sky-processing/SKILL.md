@@ -98,6 +98,19 @@ Galaxy clusters, lens fields and other fields of many small galaxies.
 - **Name a feature after checking it** (see `image-fidelity`): an arc near a cluster is
   called a lensed image only after comparing it with space-telescope imagery.
 
+## Dense star fields
+
+Milky Way star clouds, often with dark nebulae in front.
+
+- **Star light and the light between the stars are treated apart,** each by one rule for
+  the whole frame (see `star-rendering`, "Dense star fields").
+- **The dark parts carry the picture.** Keep them dark, with the gradation and the colour
+  the stack holds (see `sky-background`, "Dark nebulae in a star field").
+- **More light in the star cloud is not a better picture.** Three versions that differed
+  mainly in a brighter cloud lost blind comparisons with the version they were to replace.
+- **Processing cannot supply a subject.** When every reviewer misses one, stop: framing
+  and depth are settled before the exposure.
+
 ## How to iterate
 
 - **Measure before you change.** Compare with the previous version, with the
@@ -116,6 +129,9 @@ Galaxy clusters, lens fields and other fields of many small galaxies.
   render of it. Each fix of a star broke another property of the same star: look at
   core, glow, spikes and colour of the same stars side by side with the raw stack, the
   last version and a reference star.
+- **Weigh a repair against its fault.** After two or three attempts that each harm more
+  than they mend, leave a small fault, name it, and let the author decide (see
+  `pre-delivery-review`, "Done").
 - **When a look is rejected twice**, stop varying the same construction. Find how
   accepted pictures build that element and use their construction.
 - **A rule keyed on a typed position or a target's name is a manual step.** State it in

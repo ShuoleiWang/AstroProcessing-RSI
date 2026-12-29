@@ -43,6 +43,16 @@ The frame of the loop: a run from masters to a published, recorded candidate.
   - `pre-delivery-review`: what counts as accepted (an approval covers the part that
     was named), new places to look, and the export rule: one full-resolution file in
     the format the author asks for, instead of a 16-bit TIFF by default.
+- `skills/`, third round, from a dense star field with dark nebulae:
+  - `star-rendering`: star light and the light between the stars treated apart, the
+    stretch for star light, glow size judged over the whole frame, sharpening chosen by a
+    count against a catalogue, one hue with a white centre, colour as sharp as the
+    brightness, and what each rejected step produced.
+  - `sky-background`: dark nebulae in a star field (dark but not dead, one function of
+    the recorded light, the recorded colour, the map of the light between the stars).
+  - `deep-sky-processing`: a section on dense star fields.
+  - `pre-delivery-review`: blind comparison before a version is called better, when a
+    small fault may stay, a JPEG as small as the loss stays invisible.
   - Removed from `star-rendering`: the upper limit on the saturation of blue stars,
     which later measurements put in question.
 

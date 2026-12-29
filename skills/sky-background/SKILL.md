@@ -1,6 +1,6 @@
 ---
 name: sky-background
-description: Set the sky level, remove gradients without removing signal, reduce noise without smearing, and show faint extended light (dust, cirrus, outer halos) in a deep-sky astrophoto. Use when a background looks dirty, smeared, mottled, foggy, painted, too black or masked, when a gradient or blotch must be diagnosed, before any background model or noise reduction, and before adding any faint-structure layer.
+description: Set the sky level, remove gradients without removing signal, reduce noise without smearing, and show faint extended light (dust, cirrus, outer halos) in a deep-sky astrophoto. Also covers dark nebulae in star fields. Use when a background looks dirty, smeared, mottled, foggy, painted, too black or masked, when dust looks dead black or grey, when a gradient or blotch must be diagnosed, before any background model or noise reduction, and before adding any faint-structure layer.
 ---
 
 # Sky and background
@@ -101,6 +101,29 @@ whole-frame view first.
   large-scale broadband light the pier-side test. Check the scattered-light discs of
   bright stars (see `star-rendering`).
 - When the field's dust is too faint to show strongly, say so.
+
+## Dark nebulae in a star field
+
+- **Dark, not dead.** The dark parts of a star field are dark, and the dust in them
+  still shows gradation, its recorded colour and the faint stars recorded there. A dust
+  cloud on one level looks dead black, however bright that level is.
+- **One function of the recorded light.** Below the level of the thin star field, the
+  level shown is one rising function of the recorded light between the stars, the same
+  for the whole frame. A gain that falls with the surroundings pressed three clouds of
+  different depth onto one grey level. A local-contrast boost drew bright rims along the
+  dust, and mottles.
+- **Dark parts too bright: the stretch or the background?** Compare places with equal
+  star counts. When they hold equal recorded light, it is the stretch.
+- **Keep the recorded colour,** corrected by one factor per channel for the whole frame.
+  Giving the light between the stars the colour of the nearest faint stars painted real
+  red nebulae grey. Near zero a ratio of channels is noise: add a little of the usual
+  dust colour to every channel before taking it.
+- **Map the light between the stars** for every version, picture beside untouched stack:
+  the 20th to 25th percentile in cells of 16 to 64 px. Dark and bright come in the same
+  order, emission is not grey, no patch is new. This map showed at once what star checks
+  and whole-frame looks had passed for several versions.
+- **Nothing is swallowed.** Find the sources of the untouched stack inside the dust and
+  look each one up in the picture.
 
 ## Edges, masks and zones
 

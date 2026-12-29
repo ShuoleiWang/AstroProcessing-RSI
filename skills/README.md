@@ -6,11 +6,11 @@ people. Each folder is one skill in the [Agent Skills](https://agentskills.io) f
 
 | Skill | Use it for |
 |---|---|
-| [`deep-sky-processing`](deep-sky-processing/SKILL.md) | The default chain from linear masters to a finished picture, what a finished picture must be, deep galaxy fields, how to iterate with the author. Start here. |
-| [`star-rendering`](star-rendering/SKILL.md) | Cores, glows and their shape, the wide haze of scattered light round bright stars, spikes, colour and size of stars; dense star fields. |
-| [`sky-background`](sky-background/SKILL.md) | Sky level, gradient diagnosis, noise reduction without smear, dust and cirrus, mask edges. |
+| [`deep-sky-processing`](deep-sky-processing/SKILL.md) | The default chain from linear masters to a finished picture, what a finished picture must be, deep galaxy fields, dense star fields, how to iterate with the author. Start here. |
+| [`star-rendering`](star-rendering/SKILL.md) | Cores, glows, their shape and their share of the frame, the wide haze of scattered light round bright stars, spikes, colour and size of stars; dense star fields. |
+| [`sky-background`](sky-background/SKILL.md) | Sky level, gradient diagnosis, noise reduction without smear, dust and cirrus, dark nebulae in star fields, mask edges. |
 | [`image-fidelity`](image-fidelity/SKILL.md) | What processing may add, how to prove a faint structure, the evidence to keep. |
-| [`pre-delivery-review`](pre-delivery-review/SKILL.md) | Checks before showing or submitting, what juries mark down, what counts as accepted, export. |
+| [`pre-delivery-review`](pre-delivery-review/SKILL.md) | Checks before showing or submitting, blind comparison, what juries mark down, what counts as accepted, export. |
 | [`pixinsight-automation`](pixinsight-automation/SKILL.md) | Running PixInsight and the RC-Astro tools from scripts, and their silent pitfalls. |
 
 ## Where the rules come from
@@ -25,7 +25,8 @@ was left out: the library is not complete, and it will grow.
 
 "Accepted" is read narrowly. An approval covers the part the author named, and a picture
 that was chosen for upload, liked at a glance or simply not commented on does not count.
-Where a rule rests on one picture, the skill says so.
+Where a rule rests on one picture, or on a version the author chose without a word on
+the point, the skill says so.
 
 Numbers were measured on filtered monochrome data sampled at about 0.6 to 2.5 arcsec per
 pixel. Treat them as starting points and measure again on your own data.

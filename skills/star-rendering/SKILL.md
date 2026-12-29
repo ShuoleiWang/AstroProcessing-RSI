@@ -75,6 +75,10 @@ of the brightest stars on the same grid.
 | Measure or correct a faint star that sits beside a bright one | what is measured is the neighbour's glow: a dark ring is dug |
 | Threshold the star layer, or gate faint light out of it | hard edges; faint stars smeared away |
 | Remove a bright star's glow completely | a point without a glow reads as fake |
+| Raise starlight pixel by pixel | the feet of the spikes are lifted with it: rhombic glows, speckled rims |
+| Raise starlight with a gain that saturates | coloured discs with an edge |
+| Give a star one colour share at every radius, centre included | stars like stickers, and a flat saturated collar round bright blue ones, where the blue channel is full |
+| Lay colour from an unsharpened image under a sharpened brightness | the colour reaches further out than the light: a dark blue rim round very blue stars on a warm ground |
 | Draw, place or scatter stars | see `image-fidelity` |
 
 ## Size
@@ -108,6 +112,13 @@ of the brightest stars on the same grid.
   the brightest stars and looks like clouds. Before showing any diffuse layer, take
   ring-median profiles out to at least 700 px and judge them against the same statistic
   at random centres; look at views wider than the disc.
+
+### How much of the frame the glows cover
+
+Judge glow size over the whole frame as well as star by star. In a field with many
+bright stars, glows that were ordinary one by one covered 3.5 % of the frame (counted
+where they stand more than 0.05 of the display range above their surroundings) and were
+too large for the author. At 1.9 % they were accepted; at 1.1 % they had been too small.
 
 ### Changing a glow
 
@@ -197,6 +208,13 @@ Deconvolution star settings and direction-dependent glow steps have produced the
   with wavelength: that is the instrument, not the star. A gold inner glow with a blue
   outer glow and a cyan rim on the centre was rejected at sight. Change the colour layer
   only: the sum of the three channels stays in every pixel.
+- **One colour means one hue.** Toward the white centre the saturation falls, as it does
+  when each channel goes through the curve by itself. In the version the author chose, a
+  part of the star light went through the curve that way; all of it, with the saturation
+  raised in return, left colourless centres and coloured fringes. Hold the hue of blue
+  stars while doing it, or they turn cyan on the way to white.
+- **Colour and brightness must be equally sharp.** Build the colour image that way from
+  the start: repairs of the rim afterwards did more harm than the rim.
 - Before giving a star one colour, bring the channels' star profiles in the colour image
   to one shape. A 4 % mismatch became a colour ring at 40 to 50 px.
 - The red, green and blue beads along a spike are diffraction and are in the raw channel
@@ -219,6 +237,28 @@ Deconvolution star settings and direction-dependent glow steps have produced the
 
 ## Dense star fields
 
+- **Two kinds of light, two treatments,** each by one rule for the whole frame: the
+  light between the stars (a low percentile in small cells) and the star light. The glow
+  of a star cloud asks for a shallow curve, and under that curve star glows stay small,
+  faint stars weak and dust flat. For the light between the stars see `sky-background`,
+  "Dark nebulae in a star field".
+- **The star light gets a stretch of its own,** a power law without a plateau. On one
+  accepted picture it was `P (1 + 300 / (P + 8))^a`, `a` between 0.25 and 0.30, with `P`
+  the round light between a star's spikes in ADU; far out, where a crowd hides a single
+  star's own light, `P` was the average wing measured on the same picture (say so in
+  the description). Decide the gain on light averaged over about a pixel, and only above
+  the noise.
+- **Take the light that the faint stars gain off the light between them,** averaged over
+  about 200 px. Otherwise the dark parts brighten. Not under the glows of bright stars:
+  there it digs a dark ring.
+- **Choose star sharpening by a count** at equal display height: points that have a
+  catalogue star of their own, and points that have none. On that picture 0.50 instead of
+  0.25 raised the first from 60 to 71 per square arcminute; the second stayed at 11 %.
+  Jurors have not seen it; on a nebula field they marked 0.25 as too strong (see "Size").
+- **Threads between crowded stars.** Where one channel falls below the local floor, the
+  gap turns red or blue. Give gaps the colour of the light around them as a logarithmic
+  mean; in a plain mean one bright star tints its small neighbours.
+- Planetary nebulae and other objects that are no stars stay out of every star rule.
 - Try the stretch first. "Packed with stars" comes mostly from a brighter stretch that
   lifts the fine texture already there.
 - Count before looking for more stars: local maxima per square arcminute, and the share
